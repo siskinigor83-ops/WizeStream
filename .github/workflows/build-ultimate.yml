@@ -17,17 +17,19 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - name: Checkout this Ultimate project
         uses: actions/checkout@v4
         with:
           path: builder
 
-      - name: Checkout WG Tunnel Android base
+      - name: Checkout AmneziaWG-capable WG Tunnel Android base
         uses: actions/checkout@v4
         with:
           repository: wgtunnel/android
-          ref: master
+          # Pin the upstream source so the engine, parser and UI APIs cannot drift between builds.
+          ref: ef71478425071b0c7b23d336f11857b8fa3e0a78
           path: app-source
           fetch-depth: 0
 
@@ -43,7 +45,7 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
-          packages: platform-tools
+          packages: platform-tools ndk;28.2.13676358 cmake;3.22.1
 
       - name: Apply Ultimate branding and purple theme
         working-directory: app-source
@@ -140,6 +142,30 @@ jobs:
         run: |
           chmod +x ./gradlew
           ./gradlew --no-daemon --stacktrace assembleStandaloneDebug
+
+      - name: Verify AmneziaWG native engine is packaged
+        working-directory: app-source
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk_dir="app/build/outputs/apk/standalone/debug"
+          verified=""
+          for apk in "$apk_dir"/*.apk; do
+            [ -f "$apk" ] || continue
+            listing="$(unzip -Z1 "$apk")"
+            if grep -Fxq 'lib/arm64-v8a/libam-go.so' <<<"$listing" &&
+               grep -Fxq 'lib/arm64-v8a/libam.so' <<<"$listing" &&
+               grep -Fxq 'lib/armeabi-v7a/libam-go.so' <<<"$listing" &&
+               grep -Fxq 'lib/armeabi-v7a/libam.so' <<<"$listing"; then
+              verified="$apk"
+              break
+            fi
+          done
+          if [ -z "$verified" ]; then
+            echo "No APK contains the AmneziaWG engine libraries for arm64-v8a and armeabi-v7a."
+            exit 1
+          fi
+          echo "Verified AmneziaWG engine in: $verified"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4

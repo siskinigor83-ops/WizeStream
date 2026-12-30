@@ -1,53 +1,46 @@
-# AmneziaWG engine integration notes
+# AmneziaWG engine integration
 
-Status: implementation research checkpoint. The APK does **not** yet contain the AmneziaWG engine.
+Status: the selected Android base already contains a real AmneziaWG userspace backend. The Ultimate build uses that backend in the same APK as the customized WG Tunnel interface; it does not build the separate official AmneziaWG app and pretend that the two APKs are integrated.
 
-## Selected upstream engine candidate
+## Selected Android base
 
-- Project: https://github.com/amnezia-vpn/amneziawg-go
-- License reported by GitHub repository metadata: MIT
-- Repository default branch: master
-- Revision inspected for this checkpoint: `1015ffbe5c7c17b1911521bdd9c8f63b8bfc5c11`
-- This is a Go protocol engine forked from WireGuard's userspace implementation. It is not, by itself, a ready-to-drop Android AAR or JNI wrapper.
+- Project: https://github.com/wgtunnel/android
+- Pinned source revision: `ef71478425071b0c7b23d336f11857b8fa3e0a78`
+- The upstream app identifies itself as a WireGuard and AmneziaWG Android client.
+- Its Gradle dependency bundle includes the WG Tunnel parser, backend and Android JNI artifacts.
+- The upstream core project documents `com.wgtunnel:backend-android-jni` as the AmneziaWG userspace + JNI module.
+- The Android JNI module builds `libam-go.so`, `libam.so` and `libam-quick.so` for Android ABIs.
+- The upstream app contains Amnezia-specific config editing and serialization, including the Amnezia 2.x fields and newer 3.x fields.
 
-The revision is pinned here as a research reference only. Before building it into the app, inspect its Android-specific build requirements, exported JNI entry points, dependencies, and ABI support. Do not silently track a moving master branch in production.
+## How Ultimate uses it
 
-## Android integration reference
+1. GitHub Actions checks out the pinned WG Tunnel Android source.
+2. The workflow applies Ultimate branding, the purple theme and the Ultimate dashboard patch.
+3. Gradle builds the standalone debug variant with the upstream parser, backend and AmneziaWG JNI dependencies.
+4. The workflow inspects the generated APK and fails unless the AmneziaWG native engine libraries are actually packaged for both `arm64-v8a` and `armeabi-v7a`.
+5. The APK artifact is uploaded only after the native-library check passes.
 
-Windscribe's Android app provides a concrete Android-side integration example:
-- Repository: https://github.com/Windscribe/Android-App
-- Reference revision inspected: `fc3a0a61ce5e32d5eda0b24968a26f4b55cd478a`
-- Files: `wgtunnel/src/main/java/com/wireguard/android/backend/GoBackend.java` and `wgtunnel/src/main/java/com/wireguard/android/engine/WireGuardEngine.java`
-- Its backend uses an Amnezia fork of the Go engine and passes a custom-TUN flag through JNI.
+The separate `.github/workflows/build-amneziawg.yml` workflow was removed because it built the stock official AmneziaWG app as a second, unrelated APK. That is not the Ultimate product.
 
-This is an architectural reference, not code that can safely be copied without adapting package names, service lifecycle, tunnel APIs, and build tooling to WG Tunnel.
+## Config and protocol handling
 
-## Integration constraints
+The upstream app model explicitly carries the Amnezia options through its editable config model. The fields include:
 
-1. Preserve WG Tunnel's UI, tunnel database, import/export flow, VPN service lifecycle, split tunneling, auto-tunneling, kill switch, DNS, and recovery behavior wherever possible.
-2. Never send an AmneziaWG profile to the stock WireGuard engine and label it supported.
-3. Preserve file-descriptor ownership exactly. The Android-to-Go handoff must close each descriptor once, including error paths.
-4. Keep `VpnService.protect(socketFd)` wired to the engine's socket callback.
-5. Build and package native libraries for every supported Android ABI; verify the APK contents rather than assuming Gradle did it.
-6. Parse config separately from engine support. A successful import is not proof of protocol compatibility.
-7. Do not claim compatibility until a real AmneziaWG profile connects and traffic passes.
+- AWG 2.x: `Jc`, `Jmin`, `Jmax`, `S1`–`S4`, `H1`–`H4`, `I1`–`I5`.
+- AWG 3.x: `HeaderProtectionKey`, `ContentPaddingAddition`, rekey/timeout options, `RandomTrailers` and `DisableCookies`.
 
-## Required config coverage
+Unknown or unsupported protocol fields must never be silently discarded. A successful import alone is not proof of protocol compatibility.
 
-The parser/serializer and engine handoff must explicitly account for the AmneziaWG options used by real provider profiles, including the commonly encountered `Jc`, `Jmin`, `Jmax`, `S1`, `S2`, and `H1`–`H4` fields. Additional options must be checked against the selected engine revision and provider format; do not silently discard unknown protocol fields.
+## What is and is not verified
+
+- Verified from source: the selected WG Tunnel Android base depends on the AmneziaWG-capable backend/JNI modules and carries Amnezia config fields.
+- Verified by workflow design: the APK build now checks for the native AmneziaWG libraries before publishing the artifact.
+- Not yet verified: a successful Actions build, the final APK's installability, or a real provider profile connecting and passing traffic on a physical Android device.
+- The dashboard patch currently represents only the first Ultimate home-screen layer. The remaining saved visual concepts (connection details, settings, menus, icons, decorative elements and animations) still need implementation; do not mark the design complete based on recoloring alone.
 
 ## Next implementation stages
 
-- Inspect the exact WG Tunnel backend, service, and native-library pipeline.
-- Verify the selected Go revision's Android/JNI build entry points and dependencies.
-- Add a dedicated Android JNI/native module behind the existing backend boundary.
-- Extend config parsing/serialization and add tests for ordinary WireGuard plus AmneziaWG profiles.
-- Add ABI packaging checks, build the APK, then test on-device with a real provider profile.
-
-## Current verified state
-
-- Ultimate dashboard UI patch exists in this branch.
-- Dashboard connect/disconnect actions call the existing SharedAppViewModel tunnel methods.
-- The current workflow still builds the WG Tunnel base with its stock backend.
-- AmneziaWG native engine integration, AmneziaWG config parsing, and real-profile testing are not complete.
-- Previous Actions runs registered push events but created no jobs; build success remains unverified.
+- Get a successful pinned-source APK build and inspect the artifact.
+- Test import, connect/disconnect, handshake and traffic using a real AmneziaWG profile.
+- Complete the remaining saved Ultimate visual concepts without replacing the upstream VPN lifecycle or backend.
+- Run ABI and device checks before calling the APK ready.
