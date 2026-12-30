@@ -13,9 +13,20 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout builder
+      - name: Checkout builder and Ultimate source package
         uses: actions/checkout@v4
-      - name: Checkout official AmneziaWG source
+        with:
+          path: builder
+
+      - name: Verify customized source archive exists
+        run: |
+          test -f builder/source/AmneziaWG-Ultimate-phone-ready.zip || {
+            echo "::error::Missing source/AmneziaWG-Ultimate-phone-ready.zip"
+            echo "Upload the prepared Ultimate ZIP to this exact path in branch amneziawg-ultimate."
+            exit 1
+          }
+
+      - name: Checkout official AmneziaWG source with submodules
         uses: actions/checkout@v4
         with:
           repository: amnezia-vpn/amneziawg-android
@@ -23,26 +34,36 @@ jobs:
           path: amneziawg
           submodules: recursive
           fetch-depth: 0
+
+      - name: Overlay Ultimate project files
+        run: |
+          mkdir -p /tmp/ultimate-source
+          unzip -q builder/source/AmneziaWG-Ultimate-phone-ready.zip -d /tmp/ultimate-source
+          SOURCE_DIR="$(find /tmp/ultimate-source -mindepth 1 -maxdepth 1 -type d | head -n 1)"
+          test -n "$SOURCE_DIR"
+          rsync -a "$SOURCE_DIR/" amneziawg/
+          echo "Applied customized Ultimate source files."
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
           packages: platform-tools
-      - name: Set app label
-        working-directory: amneziawg
-        run: |
-          sed -i 's#<string name="app_name"[^>]*>.*</string>#<string name="app_name" translatable="false">AmneziaWG Ultimate</string>#' ui/src/main/res/values/strings.xml
+
       - name: Build debug APK
         working-directory: amneziawg
         run: |
           chmod +x ./gradlew
           ./gradlew --no-daemon --stacktrace assembleDebug
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
