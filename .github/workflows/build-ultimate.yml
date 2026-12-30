@@ -79,36 +79,49 @@ jobs:
           p = Path("app/src/main/java/com/zaneschepke/wireguardautotunnel/ui/screens/tunnels/TunnelsScreen.kt")
           s = p.read_text()
           nl = chr(10)
-          s = s.replace("import androidx.compose.foundation.layout.fillMaxSize" + nl, "import androidx.compose.foundation.layout.fillMaxSize" + nl + "import androidx.compose.foundation.layout.Column" + nl + "import androidx.compose.foundation.layout.weight" + nl)
+
+          fill_import = "import androidx.compose.foundation.layout.fillMaxSize" + nl
+          if fill_import not in s:
+              raise SystemExit("Missing fillMaxSize import; refusing unsafe patch")
+          if "import androidx.compose.foundation.layout.Column" + nl not in s:
+              s = s.replace(fill_import, fill_import + "import androidx.compose.foundation.layout.Column" + nl)
+          if "import androidx.compose.foundation.layout.weight" + nl not in s:
+              s = s.replace(fill_import, fill_import + "import androidx.compose.foundation.layout.weight" + nl)
+
           marker = "import com.zaneschepke.wireguardautotunnel.ui.screens.tunnels.components.GroupNameDialog" + nl
-          s = s.replace(marker, marker + "import com.zaneschepke.wireguardautotunnel.ui.screens.tunnels.components.DashboardHero\n")
+          if marker not in s:
+              raise SystemExit("Missing GroupNameDialog import; refusing unsafe patch")
+          dashboard_import = "import com.zaneschepke.wireguardautotunnel.ui.screens.tunnels.components.DashboardHero" + nl
+          if dashboard_import not in s:
+              s = s.replace(marker, marker + dashboard_import)
+
           old = '''    TunnelList(
-          uiState,
-          Modifier.fillMaxSize(),
-          sharedViewModel,
-          onAddTunnel = { showImportSheet = true },
-      )'''
+        uiState,
+        Modifier.fillMaxSize(),
+        sharedViewModel,
+        onAddTunnel = { showImportSheet = true },
+    )'''
           new = '''    Column(Modifier.fillMaxSize()) {
-          val activeId = uiState.backendStatus.activeTunnels.keys.firstOrNull()
-          val connectedTunnel = uiState.tunnels.firstOrNull { it.id == activeId }
-          val targetTunnel = connectedTunnel ?: uiState.tunnels.firstOrNull()
-          DashboardHero(
-              tunnelCount = uiState.tunnels.size,
-              connected = activeId != null,
-              primaryTunnelName = connectedTunnel?.name,
-              onToggle = {
-                  if (connectedTunnel != null) sharedViewModel.stopTunnel(connectedTunnel)
-                  else targetTunnel?.let { sharedViewModel.startTunnel(it) }
-              },
-              onAddTunnel = { showImportSheet = true },
-          )
-          TunnelList(
-              uiState,
-              Modifier.weight(1f),
-              sharedViewModel,
-              onAddTunnel = { showImportSheet = true },
-          )
-      }'''
+        val activeId = uiState.backendStatus.activeTunnels.keys.firstOrNull()
+        val connectedTunnel = uiState.tunnels.firstOrNull { it.id == activeId }
+        val targetTunnel = connectedTunnel ?: uiState.tunnels.firstOrNull()
+        DashboardHero(
+            tunnelCount = uiState.tunnels.size,
+            connected = activeId != null,
+            primaryTunnelName = connectedTunnel?.name,
+            onToggle = {
+                if (connectedTunnel != null) sharedViewModel.stopTunnel(connectedTunnel)
+                else targetTunnel?.let { sharedViewModel.startTunnel(it) }
+            },
+            onAddTunnel = { showImportSheet = true },
+        )
+        TunnelList(
+            uiState,
+            Modifier.weight(1f),
+            sharedViewModel,
+            onAddTunnel = { showImportSheet = true },
+        )
+    }'''
           if old not in s:
               raise SystemExit("Could not find expected TunnelList call; refusing unsafe patch")
           s = s.replace(old, new)
