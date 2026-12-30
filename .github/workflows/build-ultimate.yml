@@ -13,42 +13,24 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout builder and Ultimate source package
+      - name: Checkout this Ultimate project
         uses: actions/checkout@v4
         with:
           path: builder
 
-      - name: Verify customized source archive exists
-        run: |
-          test -f builder/source/AmneziaWG-Ultimate-phone-ready.zip || {
-            echo "::error::Missing source/AmneziaWG-Ultimate-phone-ready.zip"
-            echo "Upload the prepared Ultimate ZIP to this exact path in branch amneziawg-ultimate."
-            exit 1
-          }
-
-      - name: Checkout official AmneziaWG source with submodules
+      - name: Checkout WG Tunnel Android base
         uses: actions/checkout@v4
         with:
-          repository: amnezia-vpn/amneziawg-android
+          repository: wgtunnel/android
           ref: master
-          path: amneziawg
-          submodules: recursive
+          path: app-source
           fetch-depth: 0
 
-      - name: Overlay Ultimate project files
-        run: |
-          mkdir -p /tmp/ultimate-source
-          unzip -q builder/source/AmneziaWG-Ultimate-phone-ready.zip -d /tmp/ultimate-source
-          SOURCE_DIR="$(find /tmp/ultimate-source -mindepth 1 -maxdepth 1 -type d | head -n 1)"
-          test -n "$SOURCE_DIR"
-          rsync -a "$SOURCE_DIR/" amneziawg/
-          echo "Applied customized Ultimate source files."
-
-      - name: Set up JDK 17
+      - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -58,16 +40,22 @@ jobs:
         with:
           packages: platform-tools
 
-      - name: Build debug APK
-        working-directory: amneziawg
+      - name: Apply Ultimate app branding
+        working-directory: app-source
+        run: |
+          sed -i 's/WG Tunnel Debug/AmneziaWG Ultimate/' app/build.gradle.kts
+          sed -i 's/rootProject.name = "WG Tunnel"/rootProject.name = "AmneziaWG Ultimate"/' settings.gradle.kts
+
+      - name: Build standalone debug APK
+        working-directory: app-source
         run: |
           chmod +x ./gradlew
-          ./gradlew --no-daemon --stacktrace assembleDebug
+          ./gradlew --no-daemon --stacktrace assembleStandaloneDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: AmneziaWG-Ultimate-debug
-          path: amneziawg/ui/build/outputs/apk/debug/ui-debug.apk
+          path: app-source/app/build/outputs/apk/standalone/debug/*.apk
           if-no-files-found: error
           retention-days: 7
