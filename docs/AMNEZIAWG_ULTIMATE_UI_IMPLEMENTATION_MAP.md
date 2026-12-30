@@ -13,10 +13,9 @@ Do not add substitute artwork. The original PNGs remain the authoritative visual
 - Full-bleed moonlit purple background and character artwork from the PNG.
 - Amnezia WG title at upper left; settings action upper right.
 - Large glowing circular power control in the center.
-- Connection state and short instruction directly below the control.
-- Server selector card with selected region and live ping.
-- Connection-quality indicator.
-- Per-app VPN row.
+- Clear connected/disconnected state and short instruction.
+- Simple server selector showing the selected imported configuration.
+- Per-app VPN shortcut.
 - Shortcuts to Servers, Appearance and About.
 - Bottom navigation: Home, Servers, Profile.
 
@@ -24,21 +23,30 @@ Do not add substitute artwork. The original PNGs remain the authoritative visual
 - Branded Ultimate header and settings action.
 - Character artwork integrated on the right side of the hero area.
 - Large purple power control and clear connected/disconnected state.
-- Protection/IP status card.
-- Tunnel list with recent-use information.
-- Add tunnel and Manage tunnels actions.
+- Simple selected-tunnel / protection status, without analytics panels.
+- Tunnel list and Add tunnel action.
 - Bottom navigation: Home, Appearance, Apps, About.
 
 ### Servers, profile, settings and splash — AmneziaWG_01.png
-- Servers: category chips, search, country rows, ping, signal and selected-state indicator.
+- Servers: category chips, search, country rows and selected-state indicator.
 - Profile: avatar treatment, account/status card, settings, notifications and about entries.
-- Settings: auto-connect, protocol selection, theme, language, cache and reset controls.
+- Settings: auto-connect, protocol selection, theme, language and reset controls.
 - Splash: supplied Amnezia WG logo treatment and character art.
+
+## Deliberately excluded to keep the app lean
+
+Do not implement:
+- Download/upload speed dashboards or live speed graphs.
+- Detailed traffic counters or per-app traffic statistics.
+- Traffic history, session history or analytics screens.
+- Extra background polling solely to feed statistics.
+
+These are not required for the first release. Removing them reduces UI work, state handling, background updates and test cases. Do not remove essential VPN connection state or backend health/error handling.
 
 ## Functional requirements
 
 - The power control must call the existing backend start/stop functions; do not simulate connection state.
-- Ping, server selection, connection quality, public-IP/protection status and traffic indicators must show real data or an honest unavailable state. Never hardcode sample values from the concept image.
+- Show only the essential connection state and selected configuration. Do not invent ping, IP, server availability or other live values; omit optional indicators when reliable data is unavailable.
 - Per-app VPN must use the existing Android package-selection / allow-list capability and persist through the existing configuration model.
 - Server rows must represent imported/available tunnel configurations. Do not invent a commercial server catalogue.
 - Preserve import/export and all existing tunnel lifecycle behaviour.
