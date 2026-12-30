@@ -69,6 +69,51 @@ jobs:
           p.write_text(s)
           PY
 
+      - name: Apply Ultimate dashboard screen
+        working-directory: app-source
+        run: |
+          mkdir -p app/src/main/java/com/zaneschepke/wireguardautotunnel/ui/screens/tunnels/components
+          cp builder/patches/DashboardHero.kt app/src/main/java/com/zaneschepke/wireguardautotunnel/ui/screens/tunnels/components/DashboardHero.kt
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("app/src/main/java/com/zaneschepke/wireguardautotunnel/ui/screens/tunnels/TunnelsScreen.kt")
+          s = p.read_text()
+          s = s.replace("import androidx.compose.foundation.layout.fillMaxSize\\n", "import androidx.compose.foundation.layout.fillMaxSize\\nimport androidx.compose.foundation.layout.Column\\nimport androidx.compose.foundation.layout.weight\\n")
+          marker = "import com.zaneschepke.wireguardautotunnel.ui.screens.tunnels.components.GroupNameDialog\\n"
+          s = s.replace(marker, marker + "import com.zaneschepke.wireguardautotunnel.ui.screens.tunnels.components.DashboardHero\\n")
+          old = '''    TunnelList(
+          uiState,
+          Modifier.fillMaxSize(),
+          sharedViewModel,
+          onAddTunnel = { showImportSheet = true },
+      )'''
+          new = '''    Column(Modifier.fillMaxSize()) {
+          val activeId = uiState.backendStatus.activeTunnels.keys.firstOrNull()
+          val connectedTunnel = uiState.tunnels.firstOrNull { it.id == activeId }
+          val targetTunnel = connectedTunnel ?: uiState.tunnels.firstOrNull()
+          DashboardHero(
+              tunnelCount = uiState.tunnels.size,
+              connected = activeId != null,
+              primaryTunnelName = connectedTunnel?.name,
+              onToggle = {
+                  if (connectedTunnel != null) sharedViewModel.stopTunnel(connectedTunnel)
+                  else targetTunnel?.let { sharedViewModel.startTunnel(it) }
+              },
+              onAddTunnel = { showImportSheet = true },
+          )
+          TunnelList(
+              uiState,
+              Modifier.weight(1f),
+              sharedViewModel,
+              onAddTunnel = { showImportSheet = true },
+          )
+      }'''
+          if old not in s:
+              raise SystemExit("Could not find expected TunnelList call; refusing unsafe patch")
+          s = s.replace(old, new)
+          p.write_text(s)
+          PY
+
       - name: Build standalone debug APK
         working-directory: app-source
         run: |
