@@ -4,6 +4,10 @@ on:
   push:
     branches:
       - amneziawg-ultimate
+    paths:
+      - 'patches/**'
+      - 'assets/**'
+      - '.github/workflows/build-ultimate.yml'
   workflow_dispatch:
 
 permissions:
