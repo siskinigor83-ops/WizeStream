@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -86,6 +85,7 @@ fun DashboardHero(
                     color = accent.copy(alpha = 0.10f),
                     border = BorderStroke(2.dp, accent.copy(alpha = 0.72f)),
                     onClick = onToggle,
+                    enabled = connected || tunnelCount > 0,
                 ) {
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
