@@ -55,12 +55,12 @@ jobs:
               "val BalticSea = Color(0xFF1C1B1F)": "val BalticSea = Color(0xFF100B18)",
               "val DeepShark = Color(0xFF1A1F21)": "val DeepShark = Color(0xFF0B0712)",
               "Color(0xFF6A9FE8)": "Color(0xFF7C8CFF)",
-              "Color(0xFF8A85E6)": "Color(0xFF9B6DFF)",
+              "Color(0xFF8A85E6)": "Color(0xFF22D3EE)",
               "Color(0xFFB57EDC)": "Color(0xFFC084FC)",
               "Color(0xFFE07BA6)": "Color(0xFFE879F9)",
-              "Color(0xFFE5826F)": "Color(0xFFB794F6)",
-              "Color(0xFFE2B45A)": "Color(0xFF8B5CF6)",
-              "Color(0xFF7DBF7A)": "Color(0xFF6D5AE6)",
+              "Color(0xFFE5826F)": "Color(0xFFFB923C)",
+              "Color(0xFFE2B45A)": "Color(0xFFEF4444)",
+              "Color(0xFF7DBF7A)": "Color(0xFF22C55E)",
           }
           for old, new in replacements.items():
               if old not in s:
