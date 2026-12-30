@@ -159,6 +159,37 @@ jobs:
           grep -q 'onAddTunnel = { showImportSheet = true }' "$screen"
           grep -q 'fun DashboardHero(' "$hero"
           echo "Dashboard is wired to live tunnel state and real start/stop actions."
+      - name: Apply AmneziaWG Ultimate launcher icon
+        working-directory: app-source
+        run: |
+          mkdir -p app/src/main/res/drawable
+          cat > app/src/main/res/drawable/ic_ultimate_foreground.xml <<'EOF'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp" android:height="108dp"
+              android:viewportWidth="108" android:viewportHeight="108">
+              <path android:fillColor="#FF9B6DFF"
+                  android:pathData="M54,9 L88,22 L85,57 C82,76 68,91 54,99 C40,91 26,76 23,57 L20,22 Z" />
+              <path android:fillColor="#FF100B18"
+                  android:pathData="M54,19 L78,28 L76,55 C74,69 64,81 54,87 C44,81 34,69 32,55 L30,28 Z" />
+              <path android:fillColor="#FFFFFFFF"
+                  android:pathData="M39,36 L48,36 L48,61 C48,66 50,69 54,69 C58,69 60,66 60,61 L60,36 L69,36 L69,62 C69,73 63,79 54,79 C45,79 39,73 39,62 Z" />
+              <path android:fillColor="#FF22D3EE"
+                  android:pathData="M47,47 L54,40 L61,47 L58,50 L54,46 L50,50 Z" />
+          </vector>
+          EOF
+          cat > app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@color/ic_launcher_background" />
+              <foreground android:drawable="@drawable/ic_ultimate_foreground" />
+              <monochrome android:drawable="@drawable/ic_ultimate_foreground" />
+          </adaptive-icon>
+          EOF
+          cat > app/src/main/res/values/ic_launcher_background.xml <<'EOF'
+          <resources><color name="ic_launcher_background">#100B18</color></resources>
+          EOF
+          echo "Applied custom Ultimate adaptive launcher icon."
+
       - name: Build standalone debug APK
         working-directory: app-source
         run: |
