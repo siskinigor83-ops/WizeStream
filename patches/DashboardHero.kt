@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -84,12 +85,10 @@ fun DashboardHero(
                     border = BorderStroke(1.dp, UltimatePink.copy(alpha = 0.25f)),
                 ) {}
                 Surface(
-                    modifier = Modifier.size(142.dp),
+                    modifier = Modifier.size(142.dp).clickable(enabled = connected || tunnelCount > 0, onClick = onToggle),
                     shape = CircleShape,
                     color = accent.copy(alpha = 0.10f),
                     border = BorderStroke(2.dp, accent.copy(alpha = 0.78f)),
-                    onClick = onToggle,
-                    enabled = connected || tunnelCount > 0,
                 ) {
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
