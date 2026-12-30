@@ -34,7 +34,6 @@ private val UltimatePurple = Color(0xFF9B6DFF)
 private val UltimateGreen = Color(0xFF22C55E)
 private val UltimateCyan = Color(0xFF22D3EE)
 private val UltimatePink = Color(0xFFE879F9)
-private val UltimateOrange = Color(0xFFFB923C)
 
 @Composable
 fun DashboardHero(
@@ -47,43 +46,48 @@ fun DashboardHero(
     val accent = if (connected) UltimateGreen else UltimatePurple
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(26.dp),
+        shape = RoundedCornerShape(28.dp),
         colors = CardDefaults.cardColors(containerColor = Color(0xFF100B18)),
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
-                if (connected) "Защищённое соединение" else "AmneziaWG Ultimate",
+                "AmneziaWG Ultimate",
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 color = Color.White,
             )
+            Text(
+                if (connected) "Защищённое соединение активно" else "Ваше соединение под контролем",
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color(0xFFBDB4C9),
+            )
 
-            // Static concentric rings: premium orb appearance without blur or animation cost.
+            // Lightweight static rings: no continuous animation or blur on low-memory devices.
             Box(
-                modifier = Modifier.size(172.dp),
+                modifier = Modifier.size(184.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Surface(
-                    modifier = Modifier.size(172.dp),
+                    modifier = Modifier.size(184.dp),
                     shape = CircleShape,
                     color = UltimateCyan.copy(alpha = 0.025f),
-                    border = BorderStroke(1.dp, UltimateCyan.copy(alpha = 0.20f)),
+                    border = BorderStroke(1.dp, UltimateCyan.copy(alpha = 0.22f)),
                 ) {}
                 Surface(
-                    modifier = Modifier.size(154.dp),
+                    modifier = Modifier.size(164.dp),
                     shape = CircleShape,
                     color = UltimatePink.copy(alpha = 0.025f),
-                    border = BorderStroke(1.dp, UltimatePink.copy(alpha = 0.24f)),
+                    border = BorderStroke(1.dp, UltimatePink.copy(alpha = 0.25f)),
                 ) {}
                 Surface(
-                    modifier = Modifier.size(136.dp),
+                    modifier = Modifier.size(142.dp),
                     shape = CircleShape,
                     color = accent.copy(alpha = 0.10f),
-                    border = BorderStroke(2.dp, accent.copy(alpha = 0.72f)),
+                    border = BorderStroke(2.dp, accent.copy(alpha = 0.78f)),
                     onClick = onToggle,
                     enabled = connected || tunnelCount > 0,
                 ) {
@@ -95,12 +99,13 @@ fun DashboardHero(
                             Icons.Filled.PowerSettingsNew,
                             contentDescription = if (connected) "Отключить VPN" else "Подключить VPN",
                             tint = accent,
-                            modifier = Modifier.size(46.dp),
+                            modifier = Modifier.size(48.dp),
                         )
                         Text(
-                            if (connected) "ВКЛ" else "ВЫКЛ",
+                            if (connected) "ВКЛЮЧЁН" else "ВЫКЛЮЧЕН",
                             color = accent,
                             fontWeight = FontWeight.Bold,
+                            style = MaterialTheme.typography.labelLarge,
                         )
                     }
                 }
@@ -109,41 +114,27 @@ fun DashboardHero(
             Text(
                 when {
                     connected -> primaryTunnelName ?: "VPN подключён"
-                    tunnelCount == 0 -> "Добавьте конфигурацию для начала"
-                    else -> "Нажмите, чтобы подключиться"
+                    tunnelCount == 0 -> "Добавьте конфигурацию, чтобы начать"
+                    else -> "Нажмите на кнопку, чтобы подключиться"
                 },
-                color = Color(0xFFBDB4C9),
+                color = Color.White,
                 style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Medium,
             )
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Surface(
-                    color = UltimateCyan.copy(alpha = 0.12f),
-                    shape = RoundedCornerShape(50),
-                ) {
-                    Text(
-                        "Туннели: $tunnelCount",
-                        color = UltimateCyan,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
-                    )
-                }
-                Spacer(Modifier.width(10.dp))
+
+            Row(
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Button(
                     onClick = onAddTunnel,
                     colors = ButtonDefaults.buttonColors(containerColor = UltimatePurple),
+                    shape = RoundedCornerShape(16.dp),
                 ) {
                     Icon(Icons.Filled.Add, contentDescription = null)
-                    Spacer(Modifier.width(4.dp))
-                    Text("Добавить")
+                    Spacer(Modifier.width(6.dp))
+                    Text("Добавить конфигурацию")
                 }
-            }
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text("●", color = UltimatePink)
-                Text("Ultimate", color = UltimatePink, style = MaterialTheme.typography.labelSmall)
-                Text("●", color = UltimateOrange)
-                Text("Secure", color = UltimateOrange, style = MaterialTheme.typography.labelSmall)
             }
         }
     }
