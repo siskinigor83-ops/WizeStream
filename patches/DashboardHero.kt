@@ -69,23 +69,23 @@ fun DashboardHero(
 
             // Lightweight static rings: no continuous animation or blur on low-memory devices.
             Box(
-                modifier = Modifier.size(184.dp),
+                modifier = Modifier.size(156.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Surface(
-                    modifier = Modifier.size(184.dp),
+                    modifier = Modifier.size(156.dp),
                     shape = CircleShape,
                     color = UltimateCyan.copy(alpha = 0.025f),
                     border = BorderStroke(1.dp, UltimateCyan.copy(alpha = 0.22f)),
                 ) {}
                 Surface(
-                    modifier = Modifier.size(164.dp),
+                    modifier = Modifier.size(140.dp),
                     shape = CircleShape,
                     color = UltimatePink.copy(alpha = 0.025f),
                     border = BorderStroke(1.dp, UltimatePink.copy(alpha = 0.25f)),
                 ) {}
                 Surface(
-                    modifier = Modifier.size(142.dp).clickable(enabled = connected || tunnelCount > 0, onClick = onToggle),
+                    modifier = Modifier.size(120.dp).clickable(enabled = connected || tunnelCount > 0, onClick = onToggle),
                     shape = CircleShape,
                     color = accent.copy(alpha = 0.10f),
                     border = BorderStroke(2.dp, accent.copy(alpha = 0.78f)),
@@ -98,7 +98,7 @@ fun DashboardHero(
                             Icons.Filled.PowerSettingsNew,
                             contentDescription = if (connected) "Отключить VPN" else "Подключить VPN",
                             tint = accent,
-                            modifier = Modifier.size(48.dp),
+                            modifier = Modifier.size(40.dp),
                         )
                         Text(
                             if (connected) "ВКЛЮЧЁН" else "ВЫКЛЮЧЕН",
