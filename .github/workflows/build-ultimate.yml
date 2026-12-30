@@ -93,33 +93,37 @@ jobs:
           if dashboard_import not in s:
               s = s.replace(marker, marker + dashboard_import)
 
-          old = '''    TunnelList(
-        uiState,
-        Modifier.fillMaxSize(),
-        sharedViewModel,
-        onAddTunnel = { showImportSheet = true },
-    )'''
-          new = '''    Column(Modifier.fillMaxSize()) {
-        val activeId = uiState.backendStatus.activeTunnels.keys.firstOrNull()
-        val connectedTunnel = uiState.tunnels.firstOrNull { it.id == activeId }
-        val targetTunnel = connectedTunnel ?: uiState.tunnels.firstOrNull()
-        DashboardHero(
-            tunnelCount = uiState.tunnels.size,
-            connected = activeId != null,
-            primaryTunnelName = connectedTunnel?.name,
-            onToggle = {
-                if (connectedTunnel != null) sharedViewModel.stopTunnel(connectedTunnel)
-                else targetTunnel?.let { sharedViewModel.startTunnel(it) }
-            },
-            onAddTunnel = { showImportSheet = true },
-        )
-        TunnelList(
-            uiState,
-            Modifier.weight(1f),
-            sharedViewModel,
-            onAddTunnel = { showImportSheet = true },
-        )
-    }'''
+          old = "\n".join([
+              "    TunnelList(",
+              "        uiState,",
+              "        Modifier.fillMaxSize(),",
+              "        sharedViewModel,",
+              "        onAddTunnel = { showImportSheet = true },",
+              "    )",
+          ])
+          new = "\n".join([
+              "    Column(Modifier.fillMaxSize()) {",
+              "        val activeId = uiState.backendStatus.activeTunnels.keys.firstOrNull()",
+              "        val connectedTunnel = uiState.tunnels.firstOrNull { it.id == activeId }",
+              "        val targetTunnel = connectedTunnel ?: uiState.tunnels.firstOrNull()",
+              "        DashboardHero(",
+              "            tunnelCount = uiState.tunnels.size,",
+              "            connected = activeId != null,",
+              "            primaryTunnelName = connectedTunnel?.name,",
+              "            onToggle = {",
+              "                if (connectedTunnel != null) sharedViewModel.stopTunnel(connectedTunnel)",
+              "                else targetTunnel?.let { sharedViewModel.startTunnel(it) }",
+              "            },",
+              "            onAddTunnel = { showImportSheet = true },",
+              "        )",
+              "        TunnelList(",
+              "            uiState,",
+              "            Modifier.weight(1f),",
+              "            sharedViewModel,",
+              "            onAddTunnel = { showImportSheet = true },",
+              "        )",
+              "    }",
+          ])
           if old not in s:
               raise SystemExit("Could not find expected TunnelList call; refusing unsafe patch")
           s = s.replace(old, new)
