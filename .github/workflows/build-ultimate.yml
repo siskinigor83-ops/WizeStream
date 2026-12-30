@@ -9,6 +9,11 @@ on:
 permissions:
   contents: read
 
+# Keep only the newest APK build for this branch in the Actions queue.
+concurrency:
+  group: amneziawg-ultimate-apk-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
