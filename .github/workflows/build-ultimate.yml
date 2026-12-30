@@ -52,6 +52,9 @@ jobs:
         run: |
           sed -i 's/WG Tunnel Debug/AmneziaWG Ultimate/' app/build.gradle.kts
           sed -i 's/rootProject.name = "WG Tunnel"/rootProject.name = "AmneziaWG Ultimate"/' settings.gradle.kts
+          # Give the fork its own Android package and FileProvider authority.
+          sed -i 's/applicationId = Constants.APP_ID/applicationId = "com.amneziawg.ultimate"/' app/build.gradle.kts
+          sed -i 's/const val APP_NAME = "wgtunnel"/const val APP_NAME = "amneziawgultimate"/' buildSrc/src/main/kotlin/Constants.kt
           python3 - <<'PY'
           from pathlib import Path
           p = Path("app/src/main/java/com/zaneschepke/wireguardautotunnel/ui/theme/Color.kt")
@@ -141,7 +144,8 @@ jobs:
         working-directory: app-source
         run: |
           chmod +x ./gradlew
-          ./gradlew --no-daemon --stacktrace assembleStandaloneDebug
+          # Build one universal APK so both supported ARM ABIs can be verified and delivered together.
+          ./gradlew --no-daemon --stacktrace assembleStandaloneDebug -PnoSplits
 
       - name: Verify AmneziaWG native engine is packaged
         working-directory: app-source
@@ -165,7 +169,12 @@ jobs:
             echo "No APK contains the AmneziaWG engine libraries for arm64-v8a and armeabi-v7a."
             exit 1
           fi
-          echo "Verified AmneziaWG engine in: $verified"
+          package_name="$(aapt dump badging "$verified" | sed -n "s/^package: name='\\([^']*\\)'.*/\\1/p")"
+          if [ "$package_name" != "com.amneziawg.ultimate.debug" ]; then
+            echo "Unexpected application package: $package_name"
+            exit 1
+          fi
+          echo "Verified AmneziaWG engine and Ultimate package in: $verified"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
