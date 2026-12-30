@@ -80,6 +80,32 @@ jobs:
               if old not in s:
                   raise SystemExit(f"Expected theme token not found: {old}")
               s = s.replace(old, new)
+          # Replace the stock accent palette with eight persistent Ultimate presets.
+          presets_old = '''val AccentPresets =
+    listOf(
+        Aqua,
+        Color(0xFF6A9FE8),
+        Color(0xFF8A85E6),
+        Color(0xFFB57EDC),
+        Color(0xFFE07BA6),
+        Color(0xFFE5826F),
+        Color(0xFFE2B45A),
+        Color(0xFF7DBF7A),
+    )'''
+          presets_new = '''val AccentPresets =
+    listOf(
+        Color(0xFF9B6DFF), // Ultimate Purple
+        Color(0xFF22D3EE), // Neon Cyan
+        Color(0xFFE879F9), // Anime Pink
+        Color(0xFF22C55E), // Emerald
+        Color(0xFFFB923C), // Amber
+        Color(0xFF7C8CFF), // Electric Blue
+        Color(0xFFEF4444), // Crimson
+        Color(0xFFC084FC), // Lavender
+    )'''
+          if presets_old not in s:
+              raise SystemExit("Expected AccentPresets block not found; refusing unsafe palette patch")
+          s = s.replace(presets_old, presets_new)
           p.write_text(s)
           PY
 
