@@ -64,13 +64,13 @@ fun DashboardHero(
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text("Amnezia WG", style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold, color = Color.White)
-                    Text("ULTIMATE  •  Быстрый · Безопасный · Стабильный",
+                    Text("ULTIMATE  •  AmneziaWG · WireGuard",
                         style = MaterialTheme.typography.labelSmall, color = Color(0xFFC9A7FF))
                 }
                 Surface(shape = RoundedCornerShape(14.dp),
                     color = UltimatePurple.copy(alpha = 0.16f),
                     border = BorderStroke(1.dp, UltimatePurple.copy(alpha = 0.45f))) {
-                    Icon(Icons.Filled.Shield, contentDescription = "Защита VPN",
+                    Icon(Icons.Filled.Shield, contentDescription = "Состояние VPN",
                         tint = UltimatePurple, modifier = Modifier.padding(10.dp).size(24.dp))
                 }
             }
@@ -102,7 +102,7 @@ fun DashboardHero(
                 }
             }
 
-            Text(if (connected) "Защищённое соединение активно"
+            Text(if (connected) "VPN-соединение активно"
                 else "Нажмите, чтобы подключиться",
                 color = Color.White, style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Medium)
@@ -125,7 +125,7 @@ fun DashboardHero(
                         Icon(Icons.Filled.Shield, contentDescription = null,
                             tint = if (connected) UltimateGreen else UltimatePurple)
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(if (connected) "Защита активна" else "Ожидание подключения",
+                            Text(if (connected) "VPN подключён" else "Ожидание подключения",
                                 color = Color.White, fontWeight = FontWeight.SemiBold,
                                 style = MaterialTheme.typography.bodyMedium)
                             Text("Состояние VPN",
