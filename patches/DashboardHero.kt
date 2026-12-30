@@ -121,6 +121,13 @@ fun DashboardHero(
                 fontWeight = FontWeight.Medium,
             )
 
+            Text(
+                if (tunnelCount == 0) "Нет сохранённых конфигураций"
+                else "Конфигураций: $tunnelCount",
+                color = Color(0xFFAAA0B8),
+                style = MaterialTheme.typography.labelMedium,
+            )
+
             Row(
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
