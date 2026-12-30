@@ -78,9 +78,9 @@ jobs:
           from pathlib import Path
           p = Path("app/src/main/java/com/zaneschepke/wireguardautotunnel/ui/screens/tunnels/TunnelsScreen.kt")
           s = p.read_text()
-          s = s.replace("import androidx.compose.foundation.layout.fillMaxSize\\n", "import androidx.compose.foundation.layout.fillMaxSize\\nimport androidx.compose.foundation.layout.Column\\nimport androidx.compose.foundation.layout.weight\\n")
-          marker = "import com.zaneschepke.wireguardautotunnel.ui.screens.tunnels.components.GroupNameDialog\\n"
-          s = s.replace(marker, marker + "import com.zaneschepke.wireguardautotunnel.ui.screens.tunnels.components.DashboardHero\\n")
+          s = s.replace("import androidx.compose.foundation.layout.fillMaxSize\n", "import androidx.compose.foundation.layout.fillMaxSize\nimport androidx.compose.foundation.layout.Column\nimport androidx.compose.foundation.layout.weight\n")
+          marker = "import com.zaneschepke.wireguardautotunnel.ui.screens.tunnels.components.GroupNameDialog\n"
+          s = s.replace(marker, marker + "import com.zaneschepke.wireguardautotunnel.ui.screens.tunnels.components.DashboardHero\n")
           old = '''    TunnelList(
           uiState,
           Modifier.fillMaxSize(),
