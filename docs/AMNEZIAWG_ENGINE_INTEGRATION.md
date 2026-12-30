@@ -1,40 +1,53 @@
 # AmneziaWG engine integration notes
 
-Status: research checkpoint; this document does not claim that AmneziaWG is already integrated.
+Status: implementation research checkpoint. The APK does **not** yet contain the AmneziaWG engine.
 
-## Required engine
+## Selected upstream engine candidate
 
-The current Ultimate build is based on WG Tunnel Android and its existing WireGuard backend. That backend must not be presented as AmneziaWG support until an AmneziaWG-capable userspace engine is actually built into the APK and exercised with a real AmneziaWG profile.
+- Project: https://github.com/amnezia-vpn/amneziawg-go
+- License reported by GitHub repository metadata: MIT
+- Repository default branch: master
+- Revision inspected for this checkpoint: `1015ffbe5c7c17b1911521bdd9c8f63b8bfc5c11`
+- This is a Go protocol engine forked from WireGuard's userspace implementation. It is not, by itself, a ready-to-drop Android AAR or JNI wrapper.
 
-A verified Android implementation reference is Windscribe's Android app:
+The revision is pinned here as a research reference only. Before building it into the app, inspect its Android-specific build requirements, exported JNI entry points, dependencies, and ABI support. Do not silently track a moving master branch in production.
+
+## Android integration reference
+
+Windscribe's Android app provides a concrete Android-side integration example:
 - Repository: https://github.com/Windscribe/Android-App
-- Reference revision inspected: fc3a0a61ce5e32d5eda0b24968a26f4b55cd478a
-- Engine/backend files:
-  - wgtunnel/src/main/java/com/wireguard/android/backend/GoBackend.java
-  - wgtunnel/src/main/java/com/wireguard/android/engine/WireGuardEngine.java
-- Its Go backend imports the Amnezia fork's Go packages and passes a custom-TUN flag through JNI to the Go engine.
+- Reference revision inspected: `fc3a0a61ce5e32d5eda0b24968a26f4b55cd478a`
+- Files: `wgtunnel/src/main/java/com/wireguard/android/backend/GoBackend.java` and `wgtunnel/src/main/java/com/wireguard/android/engine/WireGuardEngine.java`
+- Its backend uses an Amnezia fork of the Go engine and passes a custom-TUN flag through JNI.
 
-## Important integration constraints
+This is an architectural reference, not code that can safely be copied without adapting package names, service lifecycle, tunnel APIs, and build tooling to WG Tunnel.
 
-1. Keep the existing WG Tunnel UI, tunnel database, import/export flow, VPN service lifecycle, and recovery behavior where possible.
-2. Do not silently route AmneziaWG profiles through a stock WireGuard engine. The engine must explicitly identify and support AmneziaWG parameters.
-3. Preserve descriptor ownership rules. The inspected reference documents that wg-go takes ownership of the handed-off file descriptor and closes it; duplicate-close and descriptor-leak bugs must be prevented.
-4. Keep VPN socket protection (VpnService.protect) connected to the engine's socket callbacks.
-5. Build native libraries for the Android ABIs supported by the project and verify that the APK actually packages them.
-6. Treat config parsing separately from engine support. Importing a .conf file is not proof that the engine understands AmneziaWG-specific parameters.
-7. Do not claim compatibility until a real profile containing AmneziaWG parameters connects successfully.
+## Integration constraints
+
+1. Preserve WG Tunnel's UI, tunnel database, import/export flow, VPN service lifecycle, split tunneling, auto-tunneling, kill switch, DNS, and recovery behavior wherever possible.
+2. Never send an AmneziaWG profile to the stock WireGuard engine and label it supported.
+3. Preserve file-descriptor ownership exactly. The Android-to-Go handoff must close each descriptor once, including error paths.
+4. Keep `VpnService.protect(socketFd)` wired to the engine's socket callback.
+5. Build and package native libraries for every supported Android ABI; verify the APK contents rather than assuming Gradle did it.
+6. Parse config separately from engine support. A successful import is not proof of protocol compatibility.
+7. Do not claim compatibility until a real AmneziaWG profile connects and traffic passes.
+
+## Required config coverage
+
+The parser/serializer and engine handoff must explicitly account for the AmneziaWG options used by real provider profiles, including the commonly encountered `Jc`, `Jmin`, `Jmax`, `S1`, `S2`, and `H1`–`H4` fields. Additional options must be checked against the selected engine revision and provider format; do not silently discard unknown protocol fields.
 
 ## Next implementation stages
 
-- Inspect the exact WG Tunnel backend, service, and native-library build pipeline.
-- Select and pin a compatible AmneziaWG Go/JNI implementation and its license/revision.
-- Integrate it behind the existing backend boundary with safe descriptor ownership and socket protection.
-- Extend config parsing/serialization for AmneziaWG-specific fields without breaking ordinary WireGuard profiles.
-- Add parser tests, engine startup tests, ABI packaging checks, then build and device-test the APK.
+- Inspect the exact WG Tunnel backend, service, and native-library pipeline.
+- Verify the selected Go revision's Android/JNI build entry points and dependencies.
+- Add a dedicated Android JNI/native module behind the existing backend boundary.
+- Extend config parsing/serialization and add tests for ordinary WireGuard plus AmneziaWG profiles.
+- Add ABI packaging checks, build the APK, then test on-device with a real provider profile.
 
 ## Current verified state
 
 - Ultimate dashboard UI patch exists in this branch.
 - Dashboard connect/disconnect actions call the existing SharedAppViewModel tunnel methods.
-- The current build workflow still builds the WG Tunnel base. Native AmneziaWG engine integration and real-profile testing are not complete.
-- The Actions workflow has been reported active by GitHub, but previous runs registered push events without creating jobs. Build success remains unverified.
+- The current workflow still builds the WG Tunnel base with its stock backend.
+- AmneziaWG native engine integration, AmneziaWG config parsing, and real-profile testing are not complete.
+- Previous Actions runs registered push events but created no jobs; build success remains unverified.
