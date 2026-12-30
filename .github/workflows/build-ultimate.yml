@@ -144,6 +144,21 @@ jobs:
           p.write_text(s)
           PY
 
+      - name: Validate real VPN dashboard wiring
+        working-directory: app-source
+        shell: bash
+        run: |
+          set -euo pipefail
+          screen="app/src/main/java/com/zaneschepke/wireguardautotunnel/ui/screens/tunnels/TunnelsScreen.kt"
+          hero="app/src/main/java/com/zaneschepke/wireguardautotunnel/ui/screens/tunnels/components/DashboardHero.kt"
+          grep -q 'DashboardHero(' "$screen"
+          grep -q 'sharedViewModel.startTunnel(it)' "$screen"
+          grep -q 'sharedViewModel.stopTunnel(connectedTunnel)' "$screen"
+          grep -q 'uiState.backendStatus.activeTunnels' "$screen"
+          grep -q 'tunnelCount = uiState.tunnels.size' "$screen"
+          grep -q 'onAddTunnel = { showImportSheet = true }' "$screen"
+          grep -q 'fun DashboardHero(' "$hero"
+          echo "Dashboard is wired to live tunnel state and real start/stop actions."
       - name: Build standalone debug APK
         working-directory: app-source
         run: |
