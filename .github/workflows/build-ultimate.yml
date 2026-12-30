@@ -40,11 +40,34 @@ jobs:
         with:
           packages: platform-tools
 
-      - name: Apply Ultimate app branding
+      - name: Apply Ultimate branding and purple theme
         working-directory: app-source
         run: |
           sed -i 's/WG Tunnel Debug/AmneziaWG Ultimate/' app/build.gradle.kts
           sed -i 's/rootProject.name = "WG Tunnel"/rootProject.name = "AmneziaWG Ultimate"/' settings.gradle.kts
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("app/src/main/java/com/zaneschepke/wireguardautotunnel/ui/theme/Color.kt")
+          s = p.read_text()
+          replacements = {
+              "val Aqua = Color(0xFF76BEBD)": "val Aqua = Color(0xFF9B6DFF)",
+              "val Shark = Color(0xFF21272A)": "val Shark = Color(0xFF211A2B)",
+              "val BalticSea = Color(0xFF1C1B1F)": "val BalticSea = Color(0xFF100B18)",
+              "val DeepShark = Color(0xFF1A1F21)": "val DeepShark = Color(0xFF0B0712)",
+              "Color(0xFF6A9FE8)": "Color(0xFF7C8CFF)",
+              "Color(0xFF8A85E6)": "Color(0xFF9B6DFF)",
+              "Color(0xFFB57EDC)": "Color(0xFFC084FC)",
+              "Color(0xFFE07BA6)": "Color(0xFFE879F9)",
+              "Color(0xFFE5826F)": "Color(0xFFB794F6)",
+              "Color(0xFFE2B45A)": "Color(0xFF8B5CF6)",
+              "Color(0xFF7DBF7A)": "Color(0xFF6D5AE6)",
+          }
+          for old, new in replacements.items():
+              if old not in s:
+                  raise SystemExit(f"Expected theme token not found: {old}")
+              s = s.replace(old, new)
+          p.write_text(s)
+          PY
 
       - name: Build standalone debug APK
         working-directory: app-source
