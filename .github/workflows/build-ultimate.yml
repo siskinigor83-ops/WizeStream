@@ -85,8 +85,6 @@ jobs:
               raise SystemExit("Missing fillMaxSize import; refusing unsafe patch")
           if "import androidx.compose.foundation.layout.Column" + nl not in s:
               s = s.replace(fill_import, fill_import + "import androidx.compose.foundation.layout.Column" + nl)
-          if "import androidx.compose.foundation.layout.weight" + nl not in s:
-              s = s.replace(fill_import, fill_import + "import androidx.compose.foundation.layout.weight" + nl)
 
           marker = "import com.zaneschepke.wireguardautotunnel.ui.screens.tunnels.components.GroupNameDialog" + nl
           if marker not in s:
